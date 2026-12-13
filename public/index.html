@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskMaster</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Auth View -->
+  <div id="auth-view" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand">TaskMaster</div>
+      <p class="subtitle">Track tasks, collaborate with teams, and stay in sync.</p>
+
+      <div class="tabs">
+        <button id="tab-login" class="tab active" type="button">Log in</button>
+        <button id="tab-register" class="tab" type="button">Create account</button>
+      </div>
+
+      <form id="auth-form" class="stack">
+        <div id="name-field" class="field hidden">
+          <label for="auth-name">Full name</label>
+          <input id="auth-name" type="text" placeholder="Alice Johnson" />
+        </div>
+        <div class="field">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" type="email" required placeholder="alice@example.com" />
+        </div>
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" />
+        </div>
+        <p id="auth-error" class="error-text hidden"></p>
+        <button id="auth-submit" class="btn btn-primary" type="submit">Log in</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- App View -->
+  <div id="app-view" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand">TaskMaster</span>
+      </div>
+      <div class="topbar-right">
+        <label class="theme-switch" title="Toggle dark mode">
+          <input id="theme-toggle" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+        <button id="notif-btn" class="btn btn-ghost" type="button">
+          Notifications <span id="notif-count" class="badge hidden">0</span>
+        </button>
+        <span id="user-name" class="user-pill"></span>
+        <button id="logout-btn" class="btn btn-ghost" type="button">Log out</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <nav class="nav-group">
+          <button class="nav-item active" data-filter="all" type="button">All Tasks</button>
+          <button class="nav-item" data-filter="mine" type="button">Assigned to Me</button>
+        </nav>
+
+        <div class="sidebar-section">
+          <div class="section-header">
+            <span>Teams</span>
+          </div>
+          <div id="teams-list" class="nav-group"></div>
+
+          <form id="create-team-form" class="inline-form">
+            <input id="team-name-input" type="text" placeholder="New team name" required />
+            <button class="btn btn-secondary btn-sm" type="submit">Create</button>
+          </form>
+
+          <form id="join-team-form" class="inline-form">
+            <input id="invite-code-input" type="text" placeholder="Invite code" required />
+            <button class="btn btn-secondary btn-sm" type="submit">Join</button>
+          </form>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="view-header">
+          <div>
+            <h1 id="view-title" class="view-title">All Tasks</h1>
+            <p class="view-subtitle">Stay on top of your work and team progress.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total</span>
+            <span id="stat-total" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">In Progress</span>
+            <span id="stat-progress" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Completed</span>
+            <span id="stat-done" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input id="search-input" class="search-input" type="search" placeholder="Search tasks..." />
+            <select id="status-filter" class="select-input">
+              <option value="">All statuses</option>
+              <option value="open">Open</option>
+              <option value="in_progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <button id="new-task-btn" class="btn btn-primary" type="button">+ New Task</button>
+        </div>
+
+        <div id="tasks-list" class="tasks-list"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- New Task Modal -->
+  <div id="task-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>New Task</h2>
+        <button id="close-task-modal" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <form id="new-task-form" class="stack">
+        <div class="field">
+          <label for="task-title">Title</label>
+          <input id="task-title" type="text" required placeholder="e.g. Ship v1 API" />
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="task-desc">Description</label>
+            <button id="ai-desc-btn" class="btn btn-ghost btn-sm" type="button">Generate with AI</button>
+          </div>
+          <textarea id="task-desc" rows="3" placeholder="Add details..."></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="task-due">Due date</label>
+            <input id="task-due" type="date" />
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Create Task</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Task Detail Modal -->
+  <div id="detail-modal" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="detail-title">Task</h2>
+        <button id="close-detail-modal" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <p id="detail-desc" class="detail-desc"></p>
+      <div id="detail-meta" class="detail-meta"></div>
+      <div class="field" style="max-width: 200px; margin-bottom: 12px;">
+        <label for="detail-status">Status</label>
+        <select id="detail-status">
+          <option value="open">Open</option>
+          <option value="in_progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+
+      <div class="detail-section">
+        <h3>Comments</h3>
+        <div id="comments-list" class="comments-list"></div>
+        <form id="comment-form" class="inline-form">
+          <input id="comment-input" type="text" placeholder="Write a comment..." required />
+          <button class="btn btn-secondary btn-sm" type="submit">Post</button>
+        </form>
+      </div>
+
+      <div class="detail-section">
+        <h3>Attachments</h3>
+        <div id="attachments-list" class="attachments-list"></div>
+        <form id="attachment-form" class="inline-form">
+          <input id="attachment-input" type="file" required />
+          <button class="btn btn-secondary btn-sm" type="submit">Upload</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications Modal -->
+  <div id="notif-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Notifications</h2>
+        <button id="close-notif-modal" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <div id="notif-list" class="comments-list"></div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profile-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Profile</h2>
+        <button id="close-profile-modal" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <form id="profile-form" class="stack">
+        <div class="field">
+          <label for="profile-name">Name</label>
+          <input id="profile-name" type="text" required />
+        </div>
+        <div class="field">
+          <label for="profile-bio">Bio</label>
+          <textarea id="profile-bio" rows="3" placeholder="Tell your team about yourself..."></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
